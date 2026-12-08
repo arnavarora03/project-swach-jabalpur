@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Swachh — Jabalpur Smart Waste & Sanitation Portal</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L4 6v6c0 5.25 3.4 10.1 8 11.5 4.6-1.4 8-6.25 8-11.5V6l-8-4z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">Project Swachh</span>
+          <span class="brand-sub">Jabalpur Civic Grid</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-btn active" data-tab="overview">
+          <span class="nav-dot"></span>
+          <span>Command Overview</span>
+        </button>
+        <button class="nav-btn" data-tab="map">
+          <span class="nav-dot"></span>
+          <span>Hotspot Map</span>
+        </button>
+        <button class="nav-btn" data-tab="routes">
+          <span class="nav-dot"></span>
+          <span>Route Optimizer</span>
+        </button>
+        <button class="nav-btn" data-tab="complaints">
+          <span class="nav-dot"></span>
+          <span>Citizen Complaints</span>
+          <span class="nav-badge" id="navComplaintCount">4</span>
+        </button>
+        <button class="nav-btn" data-tab="classifier">
+          <span class="nav-dot"></span>
+          <span>Waste Classifier</span>
+        </button>
+        <button class="nav-btn" data-tab="rewards">
+          <span class="nav-dot"></span>
+          <span>Eco Rewards</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-card">
+        <div class="sidebar-card-label">Active Priority Zone</div>
+        <div class="sidebar-card-title">Badanpur, Shakti Nagar</div>
+        <p class="sidebar-card-text">
+          Irregular collection flagged in 3 lanes. Priority compactor dispatch recommended.
+        </p>
+        <button class="btn btn-sm btn-outline-light" id="jumpBadanpurBtn">Inspect on Map</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">☰</button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Command Overview</h1>
+            <p class="page-subtitle">Jabalpur Smart Waste Collection, Classification & Citizen Connect</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="role-switch" role="group" aria-label="Portal role">
+            <button class="role-btn active" data-role="citizen">Citizen View</button>
+            <button class="role-btn" data-role="authority">Authority View</button>
+          </div>
+
+          <div class="points-pill" title="Your Swachh Eco-Points">
+            <span class="points-icon">★</span>
+            <span id="headerPoints">185</span>
+            <span class="points-label">Eco-Pts</span>
+          </div>
+
+          <button class="btn btn-ghost btn-sm" id="resetDemoBtn" title="Reset sample hackathon data">
+            Reset Demo
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- TAB 1: OVERVIEW -->
+        <section class="tab-panel active" id="tab-overview">
+          <div class="alert-banner" id="priorityBanner">
+            <div class="alert-left">
+              <span class="alert-badge">JABALPUR PRIORITY ALERT</span>
+              <div>
+                <strong>Irregular Collection Flagged in Badanpur (Shakti Nagar) &amp; Ganjipura Market</strong>
+                <p>3 critical overflow zones need immediate pickup routing. Switch to Authority View or optimize routes to clear them.</p>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm" data-goto="routes">Optimize Routes Now →</button>
+          </div>
+
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-label">Critical / Irregular Hotspots</div>
+              <div class="kpi-value" id="kpiActiveHotspots">7</div>
+              <div class="kpi-meta kpi-warn">Includes Badanpur &amp; Ganjipura</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">On-Time Ward Collection</div>
+              <div class="kpi-value" id="kpiCollectionRate">78%</div>
+              <div class="kpi-meta kpi-good">+12% after smart routing</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Open Citizen Complaints</div>
+              <div class="kpi-value" id="kpiOpenComplaints">3</div>
+              <div class="kpi-meta" id="kpiResolvedMeta">1 resolved this week</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Your Swachh Eco-Points</div>
+              <div class="kpi-value" id="kpiEcoPoints">185</div>
+              <div class="kpi-meta kpi-good" id="kpiEcoTier">Tier: Green Guardian</div>
+            </article>
+          </div>
+
+          <div class="two-col">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Weekly Jabalpur Collection Performance</h2>
+                  <p class="card-sub">Tons collected vs. missed pickup reports across 10 wards</p>
+                </div>
+                <span class="chip chip-green">Live Telemetry Sim</span>
+              </div>
+              <div id="weeklyChartWrap" class="chart-box"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Waste Stream Breakdown</h2>
+                  <p class="card-sub">Segregation share across active collection zones</p>
+                </div>
+                <span class="chip">Segregated</span>
+              </div>
+              <div id="breakdownChartWrap" class="chart-box"></div>
+            </article>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Quick Actions</h2>
+                <p class="card-sub">Jump directly into any Project Swachh capability</p>
+              </div>
+            </div>
+            <div class="quick-grid">
+              <button class="quick-card" data-goto="map">
+                <span class="quick-tag">Mapping</span>
+                <strong>Inspect Hotspot Map</strong>
+                <span>View overflowing bins in Badanpur, Ganjipura &amp; Madan Mahal</span>
+              </button>
+              <button class="quick-card" data-goto="complaints">
+                <span class="quick-tag">Citizen Connect</span>
+                <strong>Report Missed Pickup</strong>
+                <span>Log a complaint with photo preview &amp; live tracking ID</span>
+              </button>
+              <button class="quick-card" data-goto="routes">
+                <span class="quick-tag">Optimization</span>
+                <strong>Run Route Optimizer</strong>
+                <span>Prioritize critical wards &amp; cut fleet fuel distance</span>
+              </button>
+              <button class="quick-card" data-goto="classifier">
+                <span class="quick-tag">Guidance</span>
+                <strong>Classify Waste Item</strong>
+                <span>Check Green/Blue/Red/Yellow bin &amp; earn Eco-Points</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: HOTSPOT MAP -->
+        <section class="tab-panel" id="tab-map">
+          <div class="card map-toolbar">
+            <div class="filter-group" role="group" aria-label="Hotspot status filters">
+              <button class="filter-btn active" data-map-filter="all">All Wards</button>
+              <button class="filter-btn" data-map-filter="critical">Critical Overflow</button>
+              <button class="filter-btn" data-map-filter="irregular">Irregular Pickup</button>
+              <button class="filter-btn" data-map-filter="cleared">Cleared</button>
+            </div>
+
+            <div class="map-controls">
+              <input type="search" id="mapSearchInput" class="input input-sm" placeholder="Search colony or market..." />
+              <div class="map-mode-switch">
+                <button class="btn btn-sm btn-outline active" id="modeSchematicBtn">Ward Schematic</button>
+                <button class="btn btn-sm btn-outline" id="modeLeafletBtn">Street Map (OSM)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="map-layout">
+            <div class="card map-canvas-card">
+              <div id="schematicMap" class="schematic-map" aria-label="Interactive Jabalpur ward schematic map"></div>
+              <div id="leafletMap" class="leaflet-map hidden" aria-label="OpenStreetMap Jabalpur map"></div>
+              <div class="map-legend">
+                <span><i class="dot dot-critical"></i> Critical (&ge;85% fill)</span>
+                <span><i class="dot dot-irregular"></i> Irregular Pickup</span>
+                <span><i class="dot dot-cleared"></i> Cleared / On-Time</span>
+                <span><i class="dot dot-depot"></i> JMC Fleet Depot</span>
+              </div>
+            </div>
+
+            <aside class="card hotspot-detail-card" id="hotspotDetailCard">
+              <div class="detail-empty">
+                <h3>Select a Jabalpur Hotspot</h3>
+                <p>Click any marker on the map or list below to inspect bin fill levels, last pickup time, and take action.</p>
+              </div>
+            </aside>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Jabalpur Monitoring Points</h2>
+              <span class="card-sub" id="hotspotListCount">10 zones tracked</span>
+            </div>
+            <div class="hotspot-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Location / Colony</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Fill Level</th>
+                    <th>Last Pickup</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="hotspotTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: ROUTE OPTIMIZER -->
+        <section class="tab-panel" id="tab-routes">
+          <div class="card route-hero">
+            <div>
+              <span class="chip chip-green">Smart Dispatch Engine</span>
+              <h2>Jabalpur Collection Route Optimizer</h2>
+              <p class="card-sub">
+                Reorders municipal compactor stops using priority-weighted nearest-neighbor routing—clearing overflowing hotspots like <strong>Badanpur</strong> and <strong>Ganjipura</strong> first while cutting total distance.
+              </p>
+            </div>
+            <div class="route-hero-actions">
+              <button class="btn btn-primary" id="optimizeAllBtn">⚡ Optimize All Routes</button>
+              <button class="btn btn-outline" id="resetRoutesBtn">Restore Default Order</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid route-kpis">
+            <article class="kpi-card">
+              <div class="kpi-label">Total Fleet Distance</div>
+              <div class="kpi-value" id="routeTotalKm">38.4 km</div>
+              <div class="kpi-meta" id="routeSavedKm">Click Optimize to calculate savings</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Estimated Time</div>
+              <div class="kpi-value" id="routeTotalMins">124 min</div>
+              <div class="kpi-meta" id="routeSavedMins">Standard unoptimized schedule</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Fuel &amp; CO₂ Saved</div>
+              <div class="kpi-value" id="routeFuelSaved">0.0 L</div>
+              <div class="kpi-meta kpi-good" id="routeCo2Saved">0.0 kg CO₂ reduced</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Optimization Status</div>
+              <div class="kpi-value" id="routeOptStatus">Standard</div>
+              <div class="kpi-meta">Priority: Critical bins first</div>
+            </article>
+          </div>
+
+          <div id="trucksContainer" class="two-col"></div>
+        </section>
+
+        <!-- TAB 4: CITIZEN COMPLAINTS -->
+        <section class="tab-panel" id="tab-complaints">
+          <div class="two-col complaints-layout">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Report a Sanitation Issue</h2>
+                  <p class="card-sub">Directly alerts JMC ward supervisors &amp; adds to hotspot map</p>
+                </div>
+              </div>
+
+              <form id="complaintForm" class="stack-form">
+                <label class="field">
+                  <span>Colony / Market in Jabalpur</span>
+                  <select id="complaintWard" class="input" required></select>
+                </label>
+
+                <div class="form-row">
+                  <label class="field">
+                    <span>Issue Category</span>
+                    <select id="complaintCategory" class="input" required>
+                      <option value="Missed Collection">Missed Collection</option>
+                      <option value="Overflowing Bin">Overflowing Bin</option>
+                      <option value="Open Dumping">Open Dumping</option>
+                      <option value="Market Litter">Market Litter</option>
+                      <option value="Blocked Drain Waste">Blocked Drain Waste</option>
+                    </select>
+                  </label>
+
+                  <label class="field">
+                    <span>Urgency</span>
+                    <select id="complaintUrgency" class="input" required>
+                      <option value="High">High (Overflow / Health Risk)</option>
+                      <option value="Medium" selected>Medium</option>
+                      <option value="Low">Low</option>
+                    </select>
+                  </label>
+                </div>
+
+                <label class="field">
+                  <span>Your Name</span>
+                  <input type="text" id="complaintReporter" class="input" placeholder="e.g., Aarav Sharma" required />
+                </label>
+
+                <label class="field">
+                  <span>Exact Landmark &amp; Details</span>
+                  <textarea id="complaintDesc" class="input" rows="3" placeholder="Describe the lane, landmark, and how long waste has been uncollected..." required></textarea>
+                </label>
+
+                <label class="field">
+                  <span>Attach Photo Evidence (Optional)</span>
+                  <input type="file" id="complaintPhoto" class="input" accept="image/*" />
+                </label>
+                <div id="photoPreviewWrap" class="photo-preview hidden"></div>
+
+                <button type="submit" class="btn btn-primary">Submit Report &amp; Earn +25 Eco-Pts</button>
+              </form>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Live Complaint Tracker</h2>
+                  <p class="card-sub" id="complaintTrackerHint">Switch to Authority View in the header to advance ticket status</p>
+                </div>
+                <select id="complaintStatusFilter" class="input input-sm">
+                  <option value="all">All Statuses</option>
+                  <option value="Submitted">Submitted</option>
+                  <option value="Assigned">Assigned</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Resolved">Resolved</option>
+                </select>
+              </div>
+
+              <div id="complaintsList" class="complaints-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- TAB 5: WASTE CLASSIFIER -->
+        <section class="tab-panel" id="tab-classifier">
+          <div class="card classifier-hero">
+            <h2>Smart Waste Classification Guide</h2>
+            <p class="card-sub">
+              Not sure which bin to use? Type any household or market item below to get instant segregation instructions and earn Eco-Points for logging proper disposal.
+            </p>
+            <div class="classifier-search-row">
+              <input type="text" id="wasteSearchInput" class="input" placeholder="Try: plastic bottle, battery, vegetable peels, expired medicine, carton..." />
+              <button class="btn btn-primary" id="classifyBtn">Classify Item</button>
+            </div>
+            <div class="quick-pills" id="wasteQuickPills"></div>
+          </div>
+
+          <div id="classifierResult" class="card classifier-result"></div>
+
+          <div class="bin-guide-grid">
+            <article class="bin-card bin-wet">
+              <span class="bin-badge">GREEN BIN</span>
+              <h3>Wet &amp; Organic Waste</h3>
+              <p>Kitchen scraps, fruit/vegetable peels, garden leaves, tea grounds, floral offerings.</p>
+            </article>
+            <article class="bin-card bin-dry">
+              <span class="bin-badge">BLUE BIN</span>
+              <h3>Dry &amp; Recyclable</h3>
+              <p>Clean plastic bottles, cardboard, newspapers, metal cans, glass jars, Tetra Paks.</p>
+            </article>
+            <article class="bin-card bin-hazardous">
+              <span class="bin-badge">RED / BLACK BIN</span>
+              <h3>Domestic Hazardous</h3>
+              <p>Expired medicines, bandages, masks, sanitary waste, paint cans, broken mercury bulbs.</p>
+            </article>
+            <article class="bin-card bin-ewaste">
+              <span class="bin-badge">YELLOW DROP-OFF</span>
+              <h3>E-Waste</h3>
+              <p>Batteries, phone chargers, old cables, LED bulbs, damaged electronics.</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- TAB 6: ECO REWARDS -->
+        <section class="tab-panel" id="tab-rewards">
+          <div class="two-col">
+            <article class="card rewards-wallet">
+              <span class="chip chip-green">Swachh Eco-Wallet</span>
+              <div class="wallet-balance">
+                <strong id="walletPoints">185</strong>
+                <span>Swachh Eco-Points</span>
+              </div>
+              <p class="card-sub" id="walletImpactText">
+                Estimated 14.5 kg waste diverted from open dumping in Jabalpur.
+              </p>
+              <div class="progress-wrap">
+                <div class="progress-label">
+                  <span>Progress to Platinum Eco-Citizen (300 pts)</span>
+                  <span id="walletPct">62%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" id="walletProgressFill" style="width: 62%"></div></div>
+              </div>
+              <div class="redeemed-history">
+                <h4>Redeemed Vouchers</h4>
+                <ul id="redeemedList"></ul>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Jabalpur Cleanliness Leaderboard</h2>
+                  <p class="card-sub">Top wards &amp; citizen groups by segregation consistency</p>
+                </div>
+              </div>
+              <div id="leaderboardList" class="leaderboard-list"></div>
+            </article>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Redeem Civic &amp; Eco Rewards</h2>
+                <p class="card-sub">Earn points via waste classification (+15 to +40 pts) &amp; verified complaint reports (+25 pts)</p>
+              </div>
+            </div>
+            <div id="rewardsCatalog" class="rewards-grid"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
